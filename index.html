@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Français 100</title>
+<style>
+body{font-family:Arial;background:#111827;color:#fff;text-align:center;padding:20px}
+.card{background:#1f2937;padding:25px;border-radius:20px;max-width:500px;margin:auto}
+button{display:block;width:100%;margin:10px 0;padding:15px;border:0;border-radius:12px;font-size:19px;background:#374151;color:#fff}
+button:active{background:#2563eb}
+#q{font-size:32px;margin:25px}
+.bar{height:10px;background:#374151;border-radius:10px}
+#fill{height:10px;background:#22c55e;width:0;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>🇫🇷 تعلم الفرنسية</h2>
+<p id="info"></p>
+<div class="bar"><div id="fill"></div></div>
+<div id="q"></div>
+<div id="answers"></div>
+<p id="msg"></p>
+</div>
+
+<script>
+const words=[
+["Bonjour","صباح الخير"],["Merci","شكرا"],["Oui","نعم"],["Non","لا"],["Maison","دار"],
+["École","مدرسة"],["Livre","كتاب"],["Chat","قط"],["Chien","كلب"],["Eau","ماء"],
+["Pain","خبز"],["Lait","حليب"],["Pomme","تفاحة"],["Soleil","شمس"],["Lune","قمر"],
+["Mer","بحر"],["Arbre","شجرة"],["Fleur","وردة"],["Voiture","سيارة"],["Porte","باب"],
+["Table","طاولة"],["Chaise","كرسي"],["Main","يد"],["Œil","عين"],["Tête","رأس"],
+["Ami","صديق"],["Famille","عائلة"],["Enfant","طفل"],["Homme","رجل"],["Femme","امرأة"],
+["Grand","كبير"],["Petit","صغير"],["Beau","جميل"],["Nouveau","جديد"],["Rouge","أحمر"],
+["Bleu","أزرق"],["Vert","أخضر"],["Noir","أسود"],["Blanc","أبيض"],["Un","واحد"],
+["Deux","اثنان"],["Trois","ثلاثة"],["Quatre","أربعة"],["Cinq","خمسة"],["Aujourd'hui","اليوم"],
+["Demain","غدا"],["Hier","أمس"],["Matin","صباح"],["Soir","مساء"],["Nuit","ليل"]
+];
+
+let questions=[];
+words.forEach(w=>{
+  questions.push({q:"شنو معنى: "+w[0]+" ؟",a:w[1],type:1});
+  questions.push({q:"كيفاش كنقولو بالفرنسية: "+w[1]+" ؟",a:w[0],type:0});
+});
+questions.sort(()=>Math.random()-.5);
+
+let i=0,score=0,wrong=[];
+
+function show(){
+  if(i>=100){
+    document.getElementById("q").innerHTML="🎉 ساليتي!<br>النتيجة: "+score+"/100";
+    document.getElementById("answers").innerHTML=
+    "<button onclick='location.reload()'>عاود من الأول</button>";
+    document.getElementById("msg").innerText=
+    wrong.length? "راجع هاد الكلمات: "+wrong.join("، ") : "برافو، بلا حتى غلطة!";
+    return;
+  }
+
+  let cur=questions[i];
+  document.getElementById("info").innerText=
+  "تمرين "+(i+1)+" / 100 | النقاط: "+score;
+  document.getElementById("fill").style.width=i+"%";
+  document.getElementById("q").innerText=cur.q;
+  document.getElementById("msg").innerText="";
+
+  let options=[cur.a];
+  while(options.length<4){
+    let r=words[Math.floor(Math.random()*words.length)][cur.type];
+    if(!options.includes(r)) options.push(r);
+  }
+  options.sort(()=>Math.random()-.5);
+
+  document.getElementById("answers").innerHTML=options.map(o=>
+    `<button onclick="check('${o.replace(/'/g,"\\'")}')">${o}</button>`
+  ).join("");
+}
+
+function check(answer){
+  let cur=questions[i];
+  if(answer===cur.a){
+    score++;
+    document.getElementById("msg").innerText="✅ صحيح!";
+  }else{
+    wrong.push(cur.a);
+    document.getElementById("msg").innerText="❌ غلط، الجواب هو: "+cur.a;
+  }
+  i++;
+  setTimeout(show,900);
+}
+show();
+</script>
+</body>
+</html>
